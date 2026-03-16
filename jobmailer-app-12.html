@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOBMAILER.DE</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f0f0f0;color:#111;font-family:'IBM Plex Sans Arabic',sans-serif;font-size:15px}
+.page{display:none}.page.active{display:block}
+.header{background:#1a1a2e;color:#fff;padding:14px 20px}
+.header h1{font-size:26px;font-weight:700;color:#ffd700;letter-spacing:2px}
+.header p{font-size:12px;color:#aaa;margin-top:3px}
+.card{background:#fff;border-radius:8px;padding:20px;margin:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.card-title{font-size:13px;font-weight:700;color:#1a1a2e;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #ffd700}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:5px;text-transform:uppercase;letter-spacing:1px}
+.field input,.field textarea,.field select{width:100%;padding:11px 13px;border:2px solid #ddd;border-radius:6px;font-size:14px;font-family:'IBM Plex Sans Arabic',sans-serif;color:#111;background:#fff;outline:none;transition:border-color .2s}
+.field input:focus,.field textarea:focus{border-color:#1a1a2e}
+.field textarea{resize:vertical;min-height:75px}
+.hint{font-size:11px;color:#999;margin-top:4px}
+.hint a{color:#1565c0}
+.btn{display:block;width:100%;padding:13px;border:none;border-radius:6px;font-size:15px;font-weight:700;cursor:pointer;text-align:center;margin-bottom:10px;font-family:'IBM Plex Sans Arabic',sans-serif;transition:all .2s}
+.btn-yellow{background:#ffd700;color:#1a1a2e}.btn-yellow:hover{background:#ffcc00}
+.btn-dark{background:#1a1a2e;color:#fff}.btn-dark:hover{background:#2a2a4e}
+.btn-red{background:#c62828;color:#fff}
+.btn-green{background:#2e7d32;color:#fff}
+.btn-outline{background:#fff;color:#1a1a2e;border:2px solid #1a1a2e}
+.btn-sm{width:auto;padding:8px 14px;font-size:13px;margin-bottom:0;display:inline-block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px}
+.stat{background:#fff;border-radius:8px;padding:12px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.stat-num{font-size:30px;font-weight:700;color:#1a1a2e}
+.stat-lbl{font-size:11px;color:#999;margin-top:3px;text-transform:uppercase}
+.tabs{display:flex;margin:0 14px;border-bottom:2px solid #ddd}
+.tab{flex:1;padding:11px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;color:#999;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;border-top:none;border-left:none;border-right:none}
+.tab.active{color:#1a1a2e;border-bottom-color:#ffd700}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{background:#1a1a2e;color:#fff;padding:9px 8px;text-align:right;font-size:11px;text-transform:uppercase}
+.tbl td{padding:9px 8px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+.tbl tr:hover td{background:#fafafa}
+.status{display:inline-block;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700}
+.s-pending{background:#fff8e1;color:#f57f17;border:1px solid #ffd700}
+.s-sent{background:#e8f5e9;color:#2e7d32;border:1px solid #4caf50}
+.s-replied{background:#e3f2fd;color:#1565c0;border:1px solid #42a5f5}
+.s-rejected{background:#ffebee;color:#c62828;border:1px solid #ef5350}
+.s-sending{background:#f3e5f5;color:#6a1b9a;border:1px solid #9c27b0;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.logbox{background:#1a1a2e;color:#fff;padding:12px;border-radius:6px;height:120px;overflow-y:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.8;margin-bottom:12px}
+.log-ok{color:#69f0ae}.log-err{color:#ff5252}.log-info{color:#ffd700}.log-warn{color:#ffab40}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center;padding:16px}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:10px;width:100%;max-width:600px;max-height:90vh;display:flex;flex-direction:column}
+.modal-head{padding:14px 18px;border-bottom:2px solid #f0f0f0}
+.modal-head h3{font-size:14px;color:#1a1a2e;font-weight:700}
+.modal-head p{font-size:12px;color:#999;margin-top:3px}
+.modal-body{padding:16px 18px;overflow-y:auto;flex:1}
+.modal-foot{padding:12px 18px;border-top:2px solid #f0f0f0;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.email-subject{background:#fff8e1;border:2px solid #ffd700;border-radius:6px;padding:10px 13px;font-size:13px;font-weight:700;margin-bottom:10px}
+.email-body{background:#f8f8f8;border:2px solid #e0e0e0;border-radius:6px;padding:13px;font-size:13px;line-height:1.8;white-space:pre-wrap;min-height:150px}
+.email-edit{background:#fff;border:2px solid #1a1a2e;border-radius:6px;padding:13px;font-size:13px;line-height:1.8;width:100%;min-height:150px;resize:vertical;outline:none;font-family:'IBM Plex Sans Arabic',sans-serif}
+.subject-edit{background:#fff;border:2px solid #1a1a2e;border-radius:6px;padding:10px 13px;font-size:13px;width:100%;margin-bottom:10px;outline:none;font-family:'IBM Plex Sans Arabic',sans-serif}
+.spinner{width:28px;height:28px;border:3px solid #eee;border-top-color:#1a1a2e;border-radius:50%;animation:spin .7s linear infinite;margin:30px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.generating{text-align:center;padding:30px;color:#999;font-size:13px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1a2e;color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:700;z-index:1000;display:none;white-space:nowrap}
+.toast.success{background:#2e7d32}.toast.error{background:#c62828}
+.progress{background:#e0e0e0;border-radius:4px;height:8px;margin-bottom:8px;overflow:hidden}
+.progress-fill{height:100%;background:#ffd700;transition:width .5s}
+.warmup{background:#1a1a2e;color:#fff;padding:8px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.warmup-bar{flex:1;max-width:100px;height:4px;background:#444;border-radius:2px;overflow:hidden}
+.warmup-fill{height:100%;background:#ffd700}
+.upload-zone{border:2px dashed #ccc;border-radius:6px;padding:14px;text-align:center;cursor:pointer;background:#fafafa;transition:all .2s}
+.upload-zone:hover{border-color:#1a1a2e}.upload-zone.has{border-color:#2e7d32;border-style:solid;background:#e8f5e9}
+input[type=file]{display:none}
+.add-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+@media(min-width:600px){.add-row{grid-template-columns:1fr 1fr 1fr auto}}
+.reminder-tag{display:inline-block;background:#fff3e0;color:#e65100;border:1px solid #ffab40;border-radius:4px;font-size:10px;padding:2px 6px;margin-top:2px}
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="page-setup" class="page active">
+  <div class="header"><h1>JOBMAILER.DE</h1><p>إعداد أولي — مرة واحدة فقط</p></div>
+
+  <div class="card">
+    <div class="card-title">👤 بياناتك الشخصية</div>
+    <div class="field"><label>الاسم الكامل *</label><input id="s-name" placeholder="Bilal Lzrague" type="text"></div>
+    <div class="field"><label>رقم الهاتف</label><input id="s-phone" placeholder="+212 6..." type="tel"></div>
+    <div class="field"><label>مدينة الإقامة</label><input id="s-city" placeholder="Meknès" type="text"></div>
+    <div class="field">
+      <label>مجال Ausbildung *</label>
+      <select id="s-job">
+        <option value="KFZ-Mechatroniker">🔧 KFZ-Mechatroniker — ميكانيك سيارات</option>
+        <option value="Elektroniker">⚡ Elektroniker — كهرباء</option>
+        <option value="Informatikkaufmann">💻 Fachinformatiker — معلوماتية</option>
+        <option value="Koch">👨‍🍳 Koch — طباخ</option>
+        <option value="Einzelhandelskaufmann">🛒 Einzelhandelskaufmann — تجارة التجزئة</option>
+        <option value="Industriemechaniker">⚙️ Industriemechaniker — ميكانيك صناعي</option>
+        <option value="Maler">🎨 Maler und Lackierer — دهان</option>
+        <option value="Tischler">🪚 Tischler — نجارة</option>
+        <option value="Friseur">✂️ Friseur — حلاقة</option>
+        <option value="Verkäufer">🏪 Verkäufer — بيع</option>
+        <option value="Bürokaufmann">📋 Bürokaufmann — إدارة مكتبية</option>
+        <option value="Anlagenmechaniker">🔩 Anlagenmechaniker — ميكانيك تركيبات</option>
+        <option value="custom">✏️ أكتب مجالك...</option>
+      </select>
+    </div>
+    <div class="field" id="custom-job-field" style="display:none">
+      <label>اكتب مجالك</label>
+      <input id="s-job-custom" placeholder="مثال: Bäcker, Zahntechniker...">
+    </div>
+    <div class="field"><label>نبذة قصيرة</label><textarea id="s-intro" placeholder="خبرتك ومستوى اللغة الألمانية..."></textarea></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🤖 Groq API Key (مجاني)</div>
+    <div class="field">
+      <label>API Key *</label>
+      <input id="s-api" type="password" placeholder="gsk_...">
+      <div class="hint">احصل عليه من: <a href="https://console.groq.com/keys" target="_blank">console.groq.com</a> — مجاني!</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔗 Apps Script Proxy</div>
+    <div class="field">
+      <label>رابط Web App *</label>
+      <input id="s-proxy" type="url" placeholder="https://script.google.com/macros/s/...">
+      <div class="hint">من script.google.com → Deploy → Web App → انسخ الرابط</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📧 Gmail</div>
+    <div class="field"><label>Gmail *</label><input id="s-gmail" type="email" placeholder="example@gmail.com"></div>
+    <div class="field">
+      <label>App Password *</label>
+      <input id="s-pass" type="password" placeholder="xxxx xxxx xxxx xxxx">
+      <div class="hint">من: <a href="https://myaccount.google.com/apppasswords" target="_blank">myaccount.google.com/apppasswords</a></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📎 CV — PDF</div>
+    <label for="s-cv-input">
+      <div class="upload-zone" id="cv-zone">
+        <div style="font-size:26px;margin-bottom:5px">⬆️</div>
+        <div style="font-size:13px;color:#999">اضغط لرفع Lebenslauf.pdf</div>
+      </div>
+    </label>
+    <input id="s-cv-input" type="file" accept=".pdf">
+  </div>
+
+  <div style="padding:0 14px 30px">
+    <button class="btn btn-yellow" onclick="saveConfig()">💾 حفظ والبدء</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="page-main" class="page">
+  <div class="header">
+    <h1>JOBMAILER.DE</h1>
+    <p id="job-title">Ausbildung · 🇲🇦 → 🇩🇪 &nbsp; <span id="berlin-time" style="color:#ffd700"></span></p>
+  </div>
+
+  <div class="warmup">
+    <span>الأسبوع <span id="week-num">1</span></span>
+    <div class="warmup-bar"><div class="warmup-fill" id="warmup-fill" style="width:0%"></div></div>
+    <span id="warmup-label">0/20 اليوم</span>
+    <button onclick="showSettings()" style="margin-right:auto;background:transparent;border:1px solid #444;color:#aaa;padding:4px 10px;font-size:11px;cursor:pointer;border-radius:4px">⚙️ إعدادات</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num" id="s-total">0</div><div class="stat-lbl">إجمالي</div></div>
+    <div class="stat"><div class="stat-num" id="s-sent" style="color:#2e7d32">0</div><div class="stat-lbl">أُرسل</div></div>
+    <div class="stat"><div class="stat-num" id="s-replied" style="color:#1565c0">0</div><div class="stat-lbl">ردوا</div></div>
+  </div>
+  <div class="stats" style="margin-top:-6px">
+    <div class="stat"><div class="stat-num" id="s-rejected" style="color:#c62828">0</div><div class="stat-lbl">رُفض</div></div>
+    <div class="stat"><div class="stat-num" id="s-pending" style="color:#f57f17">0</div><div class="stat-lbl">معلق</div></div>
+    <div class="stat"><div class="stat-num" id="s-reminder" style="color:#e65100">0</div><div class="stat-lbl">تذكير</div></div>
+  </div>
+  <!-- إحصائيات متقدمة -->
+  <div style="margin:0 14px 10px;background:#fff;border-radius:8px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)">
+    <div style="font-size:12px;font-weight:700;color:#1a1a2e;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">📊 إحصائيات متقدمة</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">
+      <div>نسبة الرد: <strong id="reply-rate" style="color:#1565c0">0%</strong></div>
+      <div>نسبة القبول: <strong id="accept-rate" style="color:#2e7d32">0%</strong></div>
+      <div>أُرسل اليوم: <strong id="today-sent" style="color:#f57f17">0</strong></div>
+      <div id="berlin-status" style="color:#888">برلين: --:--</div>
+    </div>
+    <div style="margin-top:8px">
+      <div style="font-size:11px;color:#999;margin-bottom:4px">تقدم الإرسال هذا الأسبوع</div>
+      <div style="background:#f0f0f0;border-radius:4px;height:6px;overflow:hidden">
+        <div id="week-progress" style="height:100%;background:#1a1a2e;transition:width .5s;width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin:0 14px 14px">
+    <div id="progress-wrap" style="display:none;margin-bottom:10px">
+      <div class="progress"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:#999">
+        <span id="progress-label">جاري الإرسال...</span><span id="progress-pct">0%</span>
+      </div>
+    </div>
+
+    <button class="btn btn-yellow" id="send-btn" onclick="startSending()">🚀 بدء الإرسال</button>
+    <button class="btn btn-red" id="stop-btn" onclick="stopSending()" style="display:none">⛔ إيقاف</button>
+    <button class="btn btn-green" id="reminder-btn" onclick="sendReminders()" style="display:none">🔔 تذكيرات (<span id="reminder-count">0</span>)</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('companies',this)">➕ الشركات</button>
+    <button class="tab" onclick="showTab('tracker',this)">📊 المتابعة</button>
+  </div>
+
+  <div id="tab-companies">
+    <div class="card">
+      <div class="card-title">إضافة شركات</div>
+      <!-- بحث وفلترة -->
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+        <input id="search-input" placeholder="🔍 ابحث عن شركة..." onkeyup="filterCompanies()" style="flex:1;padding:9px 13px;border:2px solid #ddd;border-radius:6px;font-size:13px;font-family:inherit;outline:none">
+        <select id="filter-status" onchange="filterCompanies()" style="padding:9px;border:2px solid #ddd;border-radius:6px;font-size:13px;font-family:inherit;outline:none">
+          <option value="">كل الحالات</option>
+          <option value="pending">معلق</option>
+          <option value="sent">أُرسل</option>
+          <option value="replied">رد</option>
+          <option value="rejected">رُفض</option>
+        </select>
+      </div>
+
+      <div class="add-row">
+        <div class="field" style="margin:0"><label>الشركة *</label><input id="co-name" placeholder="KFZ GmbH"></div>
+        <div class="field" style="margin:0"><label>البريد *</label><input id="co-email" placeholder="info@firma.de"></div>
+        <div class="field" style="margin:0"><label>المدير</label><input id="co-ceo" placeholder="Herr Müller"></div>
+        <div style="display:flex;align-items:flex-end;padding-bottom:1px">
+          <button class="btn btn-dark btn-sm" onclick="addCompany()">+ إضافة</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <label for="csv-input" style="cursor:pointer"><div class="btn btn-outline btn-sm">📥 CSV</div></label>
+        <input id="csv-input" type="file" accept=".csv" onchange="importCSV(this)">
+        <button onclick="clearAll()" class="btn btn-sm" style="background:#ffebee;color:#c62828;border:1px solid #ef5350">🗑 حذف الكل</button>
+        <button onclick="exportCSV()" class="btn btn-sm" style="background:#e8f5e9;color:#2e7d32;border:1px solid #4caf50">📤 تصدير CSV</button>
+      </div>
+      <div id="companies-wrap"><div style="text-align:center;padding:30px;color:#ccc;font-size:13px">أضف شركات أو استورد CSV</div></div>
+    </div>
+  </div>
+
+  <div id="tab-tracker" style="display:none">
+    <div class="card">
+      <div class="card-title">سجل الأنشطة</div>
+      <div class="logbox" id="logbox"><span style="color:#444">// سجل الإرسال...</span></div>
+      <div id="tracker-wrap"><div style="text-align:center;padding:30px;color:#ccc;font-size:13px">لا توجد شركات</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="modal">
+  <div class="modal">
+    <div class="modal-head"><h3>👁️ معاينة الإيميل</h3><p id="modal-to">—</p></div>
+    <div class="modal-body" id="modal-body"><div class="generating"><div class="spinner"></div><p>جاري الكتابة...</p></div></div>
+    <div class="modal-foot">
+      <span id="modal-counter" style="font-size:12px;color:#999;margin-left:auto"></span>
+      <button class="btn btn-outline btn-sm" id="edit-btn" onclick="toggleEdit()">✏️ تعديل</button>
+      <button class="btn btn-sm" style="background:#eee;color:#333;border:none" onclick="decide('stop')">⛔ إيقاف</button>
+      <button class="btn btn-outline btn-sm" onclick="decide('skip')">⏭️ تخطي</button>
+      <button class="btn btn-yellow btn-sm" onclick="decide('send')">📨 إرسال</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let config={},companies=[],cvBase64=null,cvName='Lebenslauf.pdf';
+let sending=false,cancelFlag=false,resolvePreview=null,editMode=false,curSubject='',curBody='';
+
+window.onload=()=>{
+  try{const s=localStorage.getItem('jm_cfg');if(s){config=JSON.parse(s);showMain();}}catch(e){}
+  document.getElementById('s-cv-input').onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    cvName=f.name;
+    const r=new FileReader();
+    r.onload=ev=>{cvBase64=ev.target.result.split(',')[1];try{localStorage.setItem('jm_cv',cvBase64);localStorage.setItem('jm_cvn',cvName);}catch(e){}};
+    r.readAsDataURL(f);
+    document.getElementById('cv-zone').innerHTML=`<div style="font-size:22px;margin-bottom:4px">✅</div><div style="font-size:13px;color:#2e7d32;font-weight:700">${f.name}</div>`;
+    document.getElementById('cv-zone').classList.add('has');
+  };
+  updateBerlin();setInterval(updateBerlin,30000);setInterval(updateAdvancedStats,60000);
+};
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const sel=document.getElementById('s-job');
+  if(sel){sel.onchange=()=>{document.getElementById('custom-job-field').style.display=sel.value==='custom'?'block':'none';}}
+});
+
+function updateBerlin(){
+  const b=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Berlin'}));
+  const h=b.getHours(),d=b.getDay(),biz=d>=1&&d<=5&&h>=8&&h<17;
+  document.getElementById('berlin-time').textContent='برلين ' + b.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}) + ' ' + (biz?'🟢':'🔴');
+}
+
+function saveConfig(){
+  const name=document.getElementById('s-name').value.trim();
+  const gmail=document.getElementById('s-gmail').value.trim();
+  const pass=document.getElementById('s-pass').value.trim();
+  const api=document.getElementById('s-api').value.trim();
+  const proxy=document.getElementById('s-proxy').value.trim();
+  if(!name){alert('⚠️ أدخل اسمك الكامل');return;}
+  if(!gmail){alert('⚠️ أدخل Gmail');return;}
+  if(!pass){alert('⚠️ أدخل App Password');return;}
+  if(!api){alert('⚠️ أدخل API Key');return;}
+  if(!proxy){alert('⚠️ أدخل رابط Apps Script Proxy');return;}
+  const jobSelect = document.getElementById('s-job').value;
+  const jobField = jobSelect === 'custom' ? document.getElementById('s-job-custom').value.trim() : jobSelect;
+  config={name,gmail,pass,api,proxy,
+    phone:document.getElementById('s-phone').value.trim(),
+    city:document.getElementById('s-city').value.trim(),
+    intro:document.getElementById('s-intro').value.trim(),
+    job:jobField||'KFZ-Mechatroniker',
+    startDate:new Date().toISOString()
+  };
+  try{
+    const old=localStorage.getItem('jm_cfg');
+    if(old){const o=JSON.parse(old);if(o.startDate)config.startDate=o.startDate;}
+    localStorage.setItem('jm_cfg',JSON.stringify(config));
+    const cv=localStorage.getItem('jm_cv');
+    if(cv){cvBase64=cv;cvName=localStorage.getItem('jm_cvn')||'Lebenslauf.pdf';}
+  }catch(e){}
+  showMain();
+  toast('✅ تم الحفظ!','success');
+}
+
+function showSettings(){
+  document.getElementById('page-main').classList.remove('active');
+  document.getElementById('page-setup').classList.add('active');
+  if(config.name)document.getElementById('s-name').value=config.name;
+  if(config.gmail)document.getElementById('s-gmail').value=config.gmail;
+  if(config.phone)document.getElementById('s-phone').value=config.phone;
+  if(config.city)document.getElementById('s-city').value=config.city;
+  if(config.intro)document.getElementById('s-intro').value=config.intro;
+  if(config.proxy)document.getElementById('s-proxy').value=config.proxy;
+}
+
+function showMain(){
+  document.getElementById('page-setup').classList.remove('active');
+  document.getElementById('page-main').classList.add('active');
+  try{
+    const s=localStorage.getItem('jm_cos');if(s)companies=JSON.parse(s);
+    if(!cvBase64){const cv=localStorage.getItem('jm_cv');if(cv){cvBase64=cv;cvName=localStorage.getItem('jm_cvn')||'Lebenslauf.pdf';}}
+  }catch(e){}
+  renderAll();updateStats();updateWarmup();
+}
+
+function getWeek(){try{return Math.min(3,Math.floor((Date.now()-new Date(config.startDate||new Date()).getTime())/(7*86400000))+1);}catch(e){return 1;}}
+function getTodaySent(){try{if(localStorage.getItem('jm_day')===new Date().toDateString())return parseInt(localStorage.getItem('jm_sent')||'0');}catch(e){}return 0;}
+function incSent(){const n=getTodaySent()+1;try{localStorage.setItem('jm_sent',n);localStorage.setItem('jm_day',new Date().toDateString());}catch(e){}updateWarmup();}
+function updateWarmup(){
+  const week=getWeek(),limits={1:20,2:50,3:100},limit=limits[week]||100,sent=getTodaySent(),rem=Math.max(0,limit-sent);
+  document.getElementById('week-num').textContent=week;
+  document.getElementById('warmup-fill').style.width=`${Math.min(100,(sent/limit)*100)}%`;
+  document.getElementById('warmup-label').textContent=`${sent}/${limit} (${rem} متبقي)`;
+}
+
+function saveC(){try{localStorage.setItem('jm_cos',JSON.stringify(companies));}catch(e){}}
+
+function addCompany(){
+  const name=document.getElementById('co-name').value.trim(),email=document.getElementById('co-email').value.trim();
+  if(!name||!email){toast('أدخل اسم الشركة والإيميل','error');return;}
+  companies.push({id:Date.now(),name,email,ceo:document.getElementById('co-ceo').value.trim(),status:'pending',sentAt:null,reminderSent:false});
+  document.getElementById('co-name').value='';document.getElementById('co-email').value='';document.getElementById('co-ceo').value='';
+  saveC();renderAll();updateStats();
+}
+
+function importCSV(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const rows=ev.target.result.split('\n').slice(1).filter(Boolean).map((line,i)=>{
+      const[name,email,ceo]=line.split(',').map(s=>s?.trim().replace(/"/g,'')||'');
+      return{id:Date.now()+i,name,email,ceo:ceo||'',status:'pending',sentAt:null,reminderSent:false};
+    }).filter(r=>r.name&&r.email);
+    companies=[...companies,...rows];saveC();renderAll();updateStats();
+    toast(`✅ استُورد ${rows.length} شركة`,'success');
+  };r.readAsText(f);
+}
+
+function clearAll(){if(!confirm('حذف كل الشركات؟'))return;companies=[];saveC();renderAll();updateStats();}
+function delCompany(id){companies=companies.filter(c=>c.id!==id);saveC();renderAll();updateStats();}
+function setStatus(id,st){const co=companies.find(c=>c.id===id);if(co){co.status=st;saveC();updateStats();renderAll();}}
+function daysSince(d){if(!d)return 0;return Math.floor((Date.now()-new Date(d).getTime())/86400000);}
+function needsReminder(co){return co.status==='sent'&&daysSince(co.sentAt)>=15;}
+
+const SC={pending:'s-pending',sent:'s-sent',replied:'s-replied',rejected:'s-rejected',sending:'s-sending'};
+const ST={pending:'معلق ⏳',sent:'أُرسل ✓',replied:'رد ✓',rejected:'رُفض ✗',sending:'جاري...'};
+
+function renderAll(){
+  const cw=document.getElementById('companies-wrap');
+  if(!companies.length){cw.innerHTML='<div style="text-align:center;padding:30px;color:#ccc;font-size:13px">أضف شركات أو استورد CSV</div>';}
+  else{cw.innerHTML=`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>الشركة</th><th>البريد</th><th>الحالة</th><th></th></tr></thead><tbody>${companies.map(co=>`<tr><td><strong>${co.name}</strong>${co.ceo?`<br><small style="color:#999">${co.ceo}</small>`:''}</td><td style="font-size:12px;color:#777">${co.email}</td><td><span class="status ${SC[co.status]||'s-pending'}">${ST[co.status]||'معلق'}</span></td><td><button onclick="delCompany(${co.id})" style="background:#ffebee;border:1px solid #ef5350;color:#c62828;padding:3px 8px;cursor:pointer;border-radius:4px;font-size:12px">✕</button></td></tr>`).join('')}</tbody></table></div>`;}
+
+  const tw=document.getElementById('tracker-wrap');
+  if(!companies.length){tw.innerHTML='<div style="text-align:center;padding:30px;color:#ccc;font-size:13px">لا توجد شركات</div>';}
+  else{tw.innerHTML=`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>الشركة</th><th>الإرسال</th><th>الأيام</th><th>الحالة</th><th>تحديث</th></tr></thead><tbody>${companies.map(co=>`<tr><td><strong>${co.name}</strong>${needsReminder(co)&&!co.reminderSent?'<div class="reminder-tag">⏰ تذكير</div>':''}</td><td style="font-size:12px;color:#777">${co.sentAt?new Date(co.sentAt).toLocaleDateString('de-DE'):'—'}</td><td style="font-size:12px;color:#777">${co.sentAt?daysSince(co.sentAt)+'d':'—'}</td><td><span class="status ${SC[co.status]||'s-pending'}">${ST[co.status]||'معلق'}</span></td><td><select onchange="setStatus(${co.id},this.value)" style="font-size:12px;padding:3px;border:1px solid #ddd;border-radius:4px"><option value="pending" ${co.status==='pending'?'selected':''}>معلق</option><option value="sent" ${co.status==='sent'?'selected':''}>أُرسل</option><option value="replied" ${co.status==='replied'?'selected':''}>رد</option><option value="rejected" ${co.status==='rejected'?'selected':''}>رُفض</option></select></td></tr>`).join('')}</tbody></table></div>`;}
+}
+
+function updateStats(){
+  document.getElementById('s-total').textContent=companies.length;
+  document.getElementById('s-sent').textContent=companies.filter(c=>['sent','replied'].includes(c.status)).length;
+  document.getElementById('s-replied').textContent=companies.filter(c=>c.status==='replied').length;
+  document.getElementById('s-rejected').textContent=companies.filter(c=>c.status==='rejected').length;
+  document.getElementById('s-pending').textContent=companies.filter(c=>c.status==='pending').length;
+  const rem=companies.filter(c=>needsReminder(c)&&!c.reminderSent).length;
+  document.getElementById('s-reminder').textContent=rem;
+  document.getElementById('reminder-count').textContent=rem;
+  document.getElementById('reminder-btn').style.display=rem>0?'block':'none';
+  updateAdvancedStats();
+}
+
+function showTab(name,btn){
+  document.getElementById('tab-companies').style.display=name==='companies'?'block':'none';
+  document.getElementById('tab-tracker').style.display=name==='tracker'?'block':'none';
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');
+}
+
+function addLog(msg,type='info'){
+  const box=document.getElementById('logbox');
+  const d=document.createElement('div');d.className=`log-${type}`;
+  d.textContent=`[${new Date().toLocaleTimeString()}] ${msg}`;
+  if(box.children.length===1&&box.children[0].tagName==='SPAN')box.innerHTML='';
+  box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+
+async function generateEmail(co){
+  const job = config.job || 'KFZ-Mechatroniker';
+  const greeting = co.ceo ? `Sehr geehrte${co.ceo.includes('Frau')?'':'r'} ${co.ceo},` : 'Sehr geehrte Damen und Herren,';
+  
+  const body = `${greeting}
+
+als ich Ihre Stellenausschreibung bei ${co.name} gelesen habe, war mir sofort klar: Das ist genau die Herausforderung, nach der ich suche. Ich bin hoch motiviert, mich bei Ihnen als ${job} zu bewerben. Meine Deutschkenntnisse auf dem Niveau B2 ermöglichen mir eine reibungslose Kommunikation im Berufsalltag.
+
+Meine Bewerbungsunterlagen geben Ihnen bereits einen Einblick in meine Fähigkeiten und Erfahrungen. Doch ich bin überzeugt, dass ich persönlich noch mehr bieten kann. In einem Gespräch würde ich Ihnen gerne zeigen, wie meine Kompetenzen und meine Leidenschaft perfekt zu Ihrem Team passen.
+
+Vielen Dank für Ihre Zeit und die Prüfung meiner Bewerbung. Ich freue mich auf die Möglichkeit, Sie persönlich zu überzeugen.
+
+Mit freundlichen Grüßen,
+${config.name}${config.phone ? '\nTel: ' + config.phone : ''}`;
+
+  return body;
+}
+
+async function sendViaProxy(to,subject,body){
+  if(!config.proxy)throw new Error('يجب إدخال رابط Apps Script Proxy');
+  try {
+    await fetch(config.proxy,{
+      method:'POST',
+      mode:'no-cors',
+      headers:{'Content-Type':'text/plain'},
+      body:JSON.stringify({to,subject,body,fromEmail:config.gmail,fromName:config.name,appPassword:config.pass,cvBase64:cvBase64||null,cvName})
+    });
+    return true;
+  } catch(err) {
+    throw new Error('فشل الاتصال: '+err.message);
+  }
+}
+
+function showLoading(co,i,total){
+  document.getElementById('modal-to').textContent=`✍️ كتابة إيميل لـ ${co.name}...`;
+  document.getElementById('modal-counter').textContent=`${i} / ${total}`;
+  document.getElementById('modal-body').innerHTML='<div class="generating"><div class="spinner"></div><p>جاري الكتابة بالذكاء الاصطناعي...</p></div>';
+  document.getElementById('modal').classList.add('show');
+}
+
+function showModal(co,subject,body,i,total){
+  return new Promise(resolve=>{
+    resolvePreview=resolve;editMode=false;curSubject=subject;curBody=body;
+    document.getElementById('modal-to').textContent=`إلى: ${co.name} — ${co.email}`;
+    document.getElementById('modal-counter').textContent=`${i} / ${total}`;
+    document.getElementById('modal-body').innerHTML=`<div class="email-subject">📋 ${subject}</div><div class="email-body">${body}</div>`;
+    document.getElementById('edit-btn').textContent='✏️ تعديل';
+    document.getElementById('modal').classList.add('show');
+  });
+}
+
+function toggleEdit(){
+  editMode=!editMode;
+  document.getElementById('edit-btn').textContent=editMode?'👁️ عرض':'✏️ تعديل';
+  if(editMode){document.getElementById('modal-body').innerHTML=`<input class="subject-edit" id="e-subj" value="${curSubject.replace(/"/g,'&quot;')}"><textarea class="email-edit" id="e-body">${curBody}</textarea>`;}
+  else{curSubject=document.getElementById('e-subj')?.value||curSubject;curBody=document.getElementById('e-body')?.value||curBody;document.getElementById('modal-body').innerHTML=`<div class="email-subject">📋 ${curSubject}</div><div class="email-body">${curBody}</div>`;}
+}
+
+function decide(action){
+  if(editMode){curSubject=document.getElementById('e-subj')?.value||curSubject;curBody=document.getElementById('e-body')?.value||curBody;}
+  document.getElementById('modal').classList.remove('show');
+  if(resolvePreview){resolvePreview({action,subject:curSubject,body:curBody});resolvePreview=null;}
+}
+
+async function startSending(){
+  const pending=companies.filter(c=>c.status==='pending');
+  if(!pending.length){toast('لا توجد شركات معلقة','error');return;}
+  const limits={1:20,2:50,3:100},limit=limits[getWeek()]||100,remaining=Math.max(0,limit-getTodaySent());
+  if(remaining<=0){toast('وصلت للحد اليومي! حاول غداً','error');return;}
+
+  const toSend=pending.slice(0,remaining);
+  sending=true;cancelFlag=false;
+  document.getElementById('send-btn').style.display='none';
+  document.getElementById('stop-btn').style.display='block';
+  document.getElementById('progress-wrap').style.display='block';
+  showTab('tracker',document.querySelectorAll('.tab')[1]);
+  addLog(`🚀 بدء الإرسال — ${toSend.length} شركة`,'info');
+
+  for(let i=0;i<toSend.length;i++){
+    if(cancelFlag){addLog('⛔ تم الإيقاف','warn');break;}
+    const co=toSend[i];
+    document.getElementById('progress-fill').style.width=`${Math.round((i/toSend.length)*100)}%`;
+    document.getElementById('progress-pct').textContent=`${Math.round((i/toSend.length)*100)}%`;
+    co.status='sending';renderAll();
+
+    showLoading(co,i+1,toSend.length);
+    let emailText='';
+    try{emailText=await generateEmail(co);}
+    catch(err){
+      addLog(`❌ فشل توليد الإيميل لـ ${co.name}: ${err.message}`,'err');
+      co.status='pending';renderAll();document.getElementById('modal').classList.remove('show');continue;
+    }
+
+    const lines=emailText.split('\n');
+    const subLine=lines.find(l=>l.startsWith('Betreff:'))||'';
+    const subject=subLine.replace('Betreff:','').trim()||`Bewerbung Ausbildung KFZ-Mechatroniker – ${config.name}`;
+    const body=lines.filter(l=>!l.startsWith('Betreff:')).join('\n').trim();
+
+    const dec=await showModal(co,subject,body,i+1,toSend.length);
+    if(dec.action==='stop'){co.status='pending';cancelFlag=true;renderAll();addLog('⛔ إيقاف','warn');break;}
+    if(dec.action==='skip'){co.status='pending';renderAll();addLog(`⏭️ تخطي ${co.name}`,'warn');continue;}
+
+    addLog(`📨 إرسال إلى ${co.name}...`,'info');
+    try{
+      await sendViaProxy(co.email,dec.subject,dec.body);
+      co.status='sent';co.sentAt=new Date().toISOString();incSent();
+      addLog(`✅ نجح → ${co.name}`,'ok');
+    }catch(err){
+      co.status='pending';addLog(`❌ فشل → ${co.name}: ${err.message}`,'err');
+    }
+    saveC();renderAll();updateStats();
+
+    if(i<toSend.length-1&&!cancelFlag){
+      const sec=60+Math.random()*120;
+      addLog(`⏳ انتظار ${Math.round(sec)} ثانية (مضاد Spam)...`,'info');
+      await new Promise(r=>setTimeout(r,sec*1000));
+    }
+  }
+
+  document.getElementById('progress-fill').style.width='100%';
+  document.getElementById('send-btn').style.display='block';
+  document.getElementById('stop-btn').style.display='none';
+  sending=false;
+  addLog('🎉 انتهى الإرسال!','ok');
+  toast('✅ انتهى الإرسال!','success');
+}
+
+function stopSending(){cancelFlag=true;document.getElementById('send-btn').style.display='block';document.getElementById('stop-btn').style.display='none';sending=false;}
+
+async function sendReminders(){
+  const toRemind=companies.filter(c=>needsReminder(c)&&!c.reminderSent);
+  if(!toRemind.length){toast('لا يوجد من يحتاج تذكير','info');return;}
+  showTab('tracker',document.querySelectorAll('.tab')[1]);
+  addLog(`🔔 إرسال ${toRemind.length} تذكير...`,'info');
+  for(const co of toRemind){
+    try{
+      const greeting=co.ceo?`Sehr geehrte${co.ceo.includes('Frau')?'':'r'} ${co.ceo},`:'Sehr geehrte Damen und Herren,';
+      const body=`${greeting}\n\nvor ${daysSince(co.sentAt)} Tagen habe ich mich bei ${co.name} um eine Ausbildungsstelle als KFZ-Mechatroniker beworben und noch keine Rückmeldung erhalten.\n\nIch bin weiterhin sehr interessiert und möchte freundlich nachfragen.\n\nMit freundlichen Grüßen,\n${config.name}\nTel: ${config.phone}\nE-Mail: ${config.gmail}`;
+      await sendViaProxy(co.email,`Nachfrage: Bewerbung KFZ-Mechatroniker – ${config.name}`,body);
+      co.reminderSent=true;addLog(`🔔 تذكير أُرسل → ${co.name}`,'ok');
+      await new Promise(r=>setTimeout(r,30000+Math.random()*30000));
+    }catch(err){addLog(`❌ فشل تذكير → ${co.name}: ${err.message}`,'err');}
+  }
+  saveC();renderAll();updateStats();toast('✅ تم إرسال التذكيرات','success');
+}
+
+// ── بحث وفلترة ──
+function filterCompanies(){
+  const search = document.getElementById('search-input')?.value.toLowerCase() || '';
+  const status = document.getElementById('filter-status')?.value || '';
+  const filtered = companies.filter(co => {
+    const matchSearch = !search || co.name.toLowerCase().includes(search) || co.email.toLowerCase().includes(search) || (co.ceo||'').toLowerCase().includes(search);
+    const matchStatus = !status || co.status === status;
+    return matchSearch && matchStatus;
+  });
+  renderFilteredCompanies(filtered);
+}
+
+function renderFilteredCompanies(filtered){
+  const cw = document.getElementById('companies-wrap');
+  if(!filtered.length){
+    cw.innerHTML='<div style="text-align:center;padding:30px;color:#ccc;font-size:13px">لا توجد نتائج</div>';
+    return;
+  }
+  cw.innerHTML=`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>الشركة</th><th>البريد</th><th>الحالة</th><th></th></tr></thead><tbody>${filtered.map(co=>`<tr><td><strong>${co.name}</strong>${co.ceo?`<br><small style="color:#999">${co.ceo}</small>`:''}</td><td style="font-size:12px;color:#777">${co.email}</td><td><span class="status ${SC[co.status]||'s-pending'}">${ST[co.status]||'معلق'}</span></td><td><button onclick="delCompany(${co.id})" style="background:#ffebee;border:1px solid #ef5350;color:#c62828;padding:3px 8px;cursor:pointer;border-radius:4px;font-size:12px">✕</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+
+// ── تصدير CSV ──
+function exportCSV(){
+  if(!companies.length){toast('لا توجد شركات للتصدير','error');return;}
+  const rows = ['name,email,ceo,city,status,sentAt'];
+  companies.forEach(co => {
+    rows.push(`"${co.name}","${co.email}","${co.ceo||''}","${co.city||''}","${co.status}","${co.sentAt||''}"`);
+  });
+  const blob = new Blob([rows.join('\n')], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'jobmailer-companies.csv';
+  a.click(); URL.revokeObjectURL(url);
+  toast('✅ تم تصدير CSV!','success');
+}
+
+// ── إحصائيات متقدمة ──
+function updateAdvancedStats(){
+  const total = companies.length;
+  const sent = companies.filter(c=>['sent','replied','rejected'].includes(c.status)).length;
+  const replied = companies.filter(c=>c.status==='replied').length;
+  const rejected = companies.filter(c=>c.status==='rejected').length;
+  
+  const replyRate = sent > 0 ? Math.round((replied/sent)*100) : 0;
+  const acceptRate = sent > 0 ? Math.round(((replied)/(replied+rejected||1))*100) : 0;
+  
+  const el1 = document.getElementById('reply-rate');
+  const el2 = document.getElementById('accept-rate');
+  const el3 = document.getElementById('today-sent');
+  const el4 = document.getElementById('week-progress');
+  
+  if(el1) el1.textContent = replyRate + '%';
+  if(el2) el2.textContent = acceptRate + '%';
+  if(el3) el3.textContent = getTodaySent();
+  
+  const limits = {1:20,2:50,3:100};
+  const limit = limits[getWeek()]||100;
+  if(el4) el4.style.width = Math.min(100,(getTodaySent()/limit)*100) + '%';
+  
+  // تحديث ساعات برلين
+  const b = new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Berlin'}));
+  const h = b.getHours(), d = b.getDay(), biz = d>=1&&d<=5&&h>=8&&h<17;
+  const el5 = document.getElementById('berlin-status');
+  if(el5) el5.innerHTML = 'برلين: <strong style="color:' + (biz?'#2e7d32':'#c62828') + '">' + b.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}) + ' ' + (biz?'🟢 مفتوح':'🔴 مغلق') + '</strong>';
+}
+
+let toastTimer;
+function toast(msg,type='info'){
+  clearTimeout(toastTimer);const el=document.getElementById('toast');
+  el.textContent=msg;el.className=`toast ${type}`;el.style.display='block';
+  toastTimer=setTimeout(()=>{el.style.display='none';},4000);
+}
+</script>
+</body>
+</html>
